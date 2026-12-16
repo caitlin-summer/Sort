@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Crazy Sort - Sort Every Nut!</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at 50% 42%, #fff8f3 0%, #fce3ea 58%, #f9d2df 100%);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      color: #6b4e5d;
+      overflow-x: hidden;
+      padding: 12px 10px 22px;
+      position: relative;
+    }
+
+    .bokeh {
+      position: fixed;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.5);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .b1 { width: 70px; height: 70px; top: 38%; left: 4%; }
+    .b2 { width: 42px; height: 42px; top: 44%; right: 6%; }
+    .b3 { width: 85px; height: 85px; bottom: 26%; right: -18px; }
+    .b4 { width: 55px; height: 55px; bottom: 18%; left: -12px; }
+
+    .screen {
+      width: 100%;
+      max-width: 430px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      z-index: 1;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.88);
+      border-radius: 26px;
+      padding: 20px 18px;
+      width: 100%;
+      box-shadow: 0 8px 20px rgba(209, 148, 172, 0.2), inset 0 2px 3px #ffffff;
+      border: 2.5px solid #ffffff;
+    }
+
+    .logo-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .logo-main {
+      font-size: 38px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      line-height: 1;
+      display: flex;
+      justify-content: center;
+      gap: 1px;
+    }
+
+    .logo-main span {
+      display: inline-block;
+      -webkit-text-stroke: 2px #9c7ea8;
+      paint-order: stroke fill;
+      text-shadow: 0 4px 0 #c9b2d6, 0 6px 10px rgba(156, 126, 168, 0.25);
+    }
+
+    .lc-blue   { color: #8ac6f7; }
+    .lc-aqua   { color: #96e3e8; }
+    .lc-green  { color: #9ee09e; }
+    .lc-pink   { color: #f79eb8; }
+    .lc-purple { color: #cfa6f5; }
+    .lc-peach  { color: #f7be94; }
+
+    .logo-banner {
+      margin-top: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .banner-top {
+      background: linear-gradient(180deg, #f5b3d0 0%, #e695ba 100%);
+      color: #fffbe0;
+      font-size: 16px;
+      font-weight: 900;
+      padding: 4px 20px 2px;
+      border-radius: 14px 14px 0 0;
+      border: 2.5px solid #ffffff;
+      border-bottom: none;
+      -webkit-text-stroke: 1.2px #a67294;
+      paint-order: stroke fill;
+      letter-spacing: 0.8px;
+    }
+
+    .banner-bottom {
+      background: linear-gradient(180deg, #d7aee8 0%, #be8fd4 100%);
+      color: #fff4a3;
+      font-size: 17px;
+      font-weight: 900;
+      padding: 5px 24px 6px;
+      border-radius: 16px;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 4px 0 #9e73b5, 0 7px 12px rgba(158, 115, 181, 0.28);
+      -webkit-text-stroke: 1.3px #8f65a6;
+      paint-order: stroke fill;
+      letter-spacing: 0.8px;
+      margin-top: -2px;
+    }
+
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: #7d5b6d;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 12px 16px;
+      font-size: 16px;
+      font-weight: 600;
+      border-radius: 16px;
+      border: 2.5px solid #f2c4d4;
+      background-color: #fff9fb;
+      color: #6b4e5d;
+      outline: none;
+      margin-bottom: 14px;
+    }
+
+    input[type="text"]:focus {
+      border-color: #be8fd4;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .btn {
+      border-radius: 18px;
+      padding: 12px 12px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-height: 54px;
+      transition: transform 0.1s ease;
+    }
+
+    .btn:active {
+      transform: translateY(2px);
+    }
+
+    .btn-mode {
+      background: #fff5f8;
+      color: #8c667a;
+      border: 2px solid #f2c4d4;
+      box-shadow: 0 3px 0 #e3b1c3;
+    }
+
+    .btn-mode.selected {
+      background: linear-gradient(180deg, #f7b0ca 0%, #eb8fb1 100%);
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      box-shadow: 0 4px 0 #cc7294;
+      text-shadow: 0 1px 2px rgba(150, 60, 95, 0.35);
+    }
+
+    .btn-mode small {
+      font-size: 11px;
+      font-weight: 600;
+      opacity: 0.92;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: linear-gradient(180deg, #95e3b5 0%, #72cf98 100%);
+      color: #ffffff;
+      font-size: 17px;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 4px 0 #55ad79;
+      text-shadow: 0 1px 2px rgba(55, 130, 85, 0.4);
+    }
+
+    .topbar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 2px 4px;
+    }
+
+    .btn-round-blue {
+      width: 44px;
+      height: 44px;
+      min-height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #a3d2fc 0%, #7bb5ed 100%);
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 4px 0 #5d95cc, 0 6px 10px rgba(93, 149, 204, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .btn-round-blue:active {
+      transform: translateY(2px);
+    }
+
+    .hud-pill-level {
+      background: linear-gradient(180deg, #f7b2cc 0%, #eb94b5 100%);
+      padding: 7px 18px;
+      border-radius: 99px;
+      font-weight: 800;
+      font-size: 15px;
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      box-shadow: 0 3px 0 #d1799b;
+      text-shadow: 0 1px 2px rgba(155, 65, 100, 0.35);
+    }
+
+    .hud-pill-gem {
+      background: linear-gradient(180deg, #f9cbb8 0%, #f2ae96 100%);
+      padding: 6px 16px 6px 10px;
+      border-radius: 99px;
+      font-weight: 800;
+      font-size: 15px;
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      box-shadow: 0 3px 0 #d48e77;
+      text-shadow: 0 1px 2px rgba(155, 85, 60, 0.35);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .hud-pill-timer {
+      background: linear-gradient(180deg, #a3d2fc 0%, #7bb5ed 100%);
+      padding: 7px 14px;
+      border-radius: 99px;
+      font-weight: 800;
+      font-size: 14px;
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      box-shadow: 0 3px 0 #5d95cc;
+    }
+
+    .board {
+      width: 100%;
+      padding: 8px 2px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-height: 430px;
+      justify-content: center;
+    }
+
+    .bolt-row {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 4px;
+    }
+
+    .bolt-slot {
+      flex: 1;
+      max-width: 78px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .bolt-slot.selected {
+      transform: translateY(-7px);
+    }
+
+    .bolt-slot svg {
+      width: 100%;
+      height: auto;
+      overflow: visible;
+    }
+
+    .controls-row {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      margin-top: 2px;
+    }
+
+    .btn-undo-peach {
+      background: linear-gradient(180deg, #fcd8be 0%, #f5be9a 100%);
+      color: #8f6349;
+      border: 2.5px solid #ffffff;
+      border-radius: 99px;
+      padding: 10px 28px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 0 #d69d78, 0 7px 14px rgba(214, 157, 120, 0.28);
+    }
+
+    .btn-undo-peach:active {
+      transform: translateY(2px);
+    }
+
+    .leaderboard-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      color: #7d5b6d;
+      text-align: center;
+    }
+
+    .lb-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 190px;
+      overflow-y: auto;
+    }
+
+    .lb-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: #fff7fa;
+      padding: 9px 14px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 700;
+      border: 1.5px solid #f2c4d4;
+      color: #6b4e5d;
+    }
+
+    .lb-rank {
+      color: #e6739c;
+      margin-right: 6px;
+    }
+
+    .lb-meta {
+      font-size: 12px;
+      color: #9e7b8e;
+      font-weight: 600;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(107, 78, 93, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 20;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-box {
+      background-color: #ffffff;
+      border-radius: 26px;
+      padding: 24px 20px;
+      width: 100%;
+      max-width: 340px;
+      text-align: center;
+      border: 3px solid #f2c4d4;
+      box-shadow: 0 12px 28px rgba(150, 95, 120, 0.25);
+    }
+
+    .modal-box h2 {
+      font-size: 24px;
+      color: #eb7da2;
+      margin-bottom: 8px;
+    }
+
+    .modal-box p {
+      font-size: 15px;
+      font-weight: 600;
+      color: #7d5b6d;
+      margin-bottom: 18px;
+      line-height: 1.4;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: rgba(107, 78, 93, 0.92);
+      color: #ffffff;
+      padding: 8px 18px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 30;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bokeh b1"></div>
+  <div class="bokeh b2"></div>
+  <div class="bokeh b3"></div>
+  <div class="bokeh b4"></div>
+
+  <div id="menuScreen" class="screen active">
+    <div class="card">
+      <div class="logo-wrap">
+        <div class="logo-main" aria-label="CRAZY SORT">
+          <span class="lc-blue">C</span><span class="lc-aqua">R</span><span class="lc-green">A</span><span class="lc-pink">Z</span><span class="lc-purple">Y</span>
+          <span>&nbsp;</span>
+          <span class="lc-peach">S</span><span class="lc-blue">O</span><span class="lc-green">R</span><span class="lc-purple">T</span>
+        </div>
+        <div class="logo-banner">
+          <div class="banner-top">SORT</div>
+          <div class="banner-bottom">EVERY NUT!</div>
+        </div>
+      </div>
+
+      <label for="playerNameInput">Tên người chơi</label>
+      <input type="text" id="playerNameInput" maxlength="16" placeholder="Nhập tên của bạn..." />
+
+      <label>Chọn chế độ chơi</label>
+      <div class="mode-grid" id="modeGrid">
+        <button type="button" class="btn btn-mode selected" data-mode="classic">
+          <span>Cổ điển</span>
+          <small>Vượt màn tự do</small>
+        </button>
+        <button type="button" class="btn btn-mode" data-mode="time30">
+          <span>Đua 30 giây</span>
+          <small>Xếp nhanh 30s</small>
+        </button>
+        <button type="button" class="btn btn-mode" data-mode="time45">
+          <span>Đua 45 giây</span>
+          <small>Thử thách 45s</small>
+        </button>
+        <button type="button" class="btn btn-mode" data-mode="time60">
+          <span>Đua 60 giây</span>
+          <small>Bền bỉ 60s</small>
+        </button>
+      </div>
+
+      <button type="button" class="btn btn-primary" id="startBtn">BẮT ĐẦU CHƠI</button>
+    </div>
+
+    <div class="card">
+      <div class="leaderboard-title">BẢNG XẾP HẠNG</div>
+      <ul class="lb-list" id="leaderboardList"></ul>
+    </div>
+  </div>
+
+  <div id="gameScreen" class="screen">
+    <div class="topbar">
+      <button type="button" class="btn-round-blue" id="backMenuBtn" aria-label="Về Menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <path d="M15 5L8 12L15 19" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+
+      <div class="hud-pill-level" id="levelBadge">Level 1</div>
+
+      <div class="hud-pill-gem">
+        <svg width="22" height="22" viewBox="0 0 24 24">
+          <polygon points="12,2 21,7 21,17 12,22 3,17 3,7" fill="#f7a3c4" stroke="#ffffff" stroke-width="1.5"/>
+          <polygon points="12,2 21,7 12,12 3,7" fill="#ffe08a"/>
+          <polygon points="12,12 21,7 21,17 12,22" fill="#d98ce8"/>
+          <polygon points="3,7 12,12 12,22 3,17" fill="#f589a8"/>
+        </svg>
+        <span id="scoreBadge">0</span>
+      </div>
+
+      <div class="hud-pill-timer" id="timerBadge" style="display:none;">30s</div>
+    </div>
+
+    <div class="board" id="boardContainer"></div>
+
+    <div class="controls-row">
+      <button type="button" class="btn-undo-peach" id="undoBtn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <path d="M9 10H15.5C17.9853 10 20 12.0147 20 14.5C20 16.9853 17.9853 19 15.5 19H11" stroke="#8f6349" stroke-width="2.8" stroke-linecap="round"/>
+          <path d="M11 6L7 10L11 14" stroke="#8f6349" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Quay lại</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="endModal">
+    <div class="modal-box">
+      <h2 id="modalTitle">Hoàn thành!</h2>
+      <p id="modalDesc">Bạn đã xếp xong toàn bộ đai ốc.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" id="modalNextBtn">Màn tiếp theo</button>
+        <button type="button" class="btn btn-mode" id="modalMenuBtn" style="min-height: 48px;">Về bảng xếp hạng</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toastBox"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'crazy_sort_exact_art_lb_v2';
+      const LAST_NAME_KEY = 'crazy_sort_last_player_v1';
+      const MAX_CAPACITY = 4;
+
+      const NUT_COLORS = [
+        { id: 'babypink', top: '#ffcfe2', side: '#f59ec1', front: '#faafd0', bottom: '#d97ca3' },
+        { id: 'lime',     top: '#b8eb88', side: '#7bc248', front: '#8fd45b', bottom: '#62a334' },
+        { id: 'blue',     top: '#8ec4fa', side: '#4484d4', front: '#5a9be8', bottom: '#336ab5' },
+        { id: 'purple',   top: '#cba8fa', side: '#8d5fd4', front: '#a375e8', bottom: '#7147b5' },
+        { id: 'teal',     top: '#94ede0', side: '#43b3a2', front: '#58c9b8', bottom: '#319182' },
+        { id: 'yellow',   top: '#fff099', side: '#e0bc3d', front: '#f5d253', bottom: '#bf9c26' },
+        { id: 'orange',   top: '#ffc599', side: '#e38449', front: '#f5995f', bottom: '#c26932' },
+        { id: 'crimson',  top: '#fc8fa6', side: '#d43b5c', front: '#eb5273', bottom: '#b02744' }
+      ];
+
+      const MYSTERY_COLOR = { top: '#b8bfc9', side: '#78808c', front: '#8c94a1', bottom: '#5f6773' };
+
+      const MODE_LABELS = {
+        classic: 'Cổ điển',
+        time30: 'Đua 30s',
+        time45: 'Đua 45s',
+        time60: 'Đua 60s'
+      };
+
+      const MODE_SECONDS = {
+        time30: 30,
+        time45: 45,
+        time60: 60
+      };
+
+      let currentMode = 'classic';
+      let playerName = 'Người chơi';
+      let level = 1;
+      let score = 0;
+      let bolts = [];
+      let history = [];
+      let selectedBolt = -1;
+      let timerInterval = null;
+      let timeLeft = 30;
+      let isGameActive = false;
+
+      const menuScreen = document.getElementById('menuScreen');
+      const gameScreen = document.getElementById('gameScreen');
+      const playerNameInput = document.getElementById('playerNameInput');
+      const modeGrid = document.getElementById('modeGrid');
+      const startBtn = document.getElementById('startBtn');
+      const leaderboardList = document.getElementById('leaderboardList');
+      const boardContainer = document.getElementById('boardContainer');
+      const levelBadge = document.getElementById('levelBadge');
+      const scoreBadge = document.getElementById('scoreBadge');
+      const timerBadge = document.getElementById('timerBadge');
+      const undoBtn = document.getElementById('undoBtn');
+      const backMenuBtn = document.getElementById('backMenuBtn');
+      const endModal = document.getElementById('endModal');
+      const modalTitle = document.getElementById('modalTitle');
+      const modalDesc = document.getElementById('modalDesc');
+      const modalNextBtn = document.getElementById('modalNextBtn');
+      const modalMenuBtn = document.getElementById('modalMenuBtn');
+      const toastBox = document.getElementById('toastBox');
+
+      function showToast(msg) {
+        toastBox.textContent = msg;
+        toastBox.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toastBox.classList.remove('show'), 1300);
+      }
+
+      function loadLastPlayerName() {
+        try {
+          const saved = localStorage.getItem(LAST_NAME_KEY);
+          if (saved) playerNameInput.value = saved;
+        } catch (e) {}
+      }
+
+      function getLeaderboard() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          const list = raw ? JSON.parse(raw) : [];
+          return Array.isArray(list) ? list : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveScoreToLeaderboard(name, pts, modeKey, lvl) {
+        if (pts <= 0) return;
+        try {
+          const list = getLeaderboard();
+          list.push({
+            name: name,
+            score: pts,
+            mode: MODE_LABELS[modeKey] || modeKey,
+            level: lvl,
+            time: Date.now()
+          });
+          list.sort((a, b) => b.score - a.score);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 15)));
+        } catch (e) {}
+      }
+
+      function renderLeaderboard() {
+        const list = getLeaderboard();
+        leaderboardList.innerHTML = '';
+        if (list.length === 0) {
+          const li = document.createElement('li');
+          li.className = 'lb-item';
+          li.style.justifyContent = 'center';
+          li.textContent = 'Chưa có dữ liệu. Hãy chơi để ghi danh!';
+          leaderboardList.appendChild(li);
+          return;
+        }
+        list.forEach((item, idx) => {
+          const li = document.createElement('li');
+          li.className = 'lb-item';
+          li.innerHTML = `
+            <div>
+              <span class="lb-rank">#${idx + 1}</span>
+              <span>${escapeHtml(item.name)}</span>
+              <span class="lb-meta">(${escapeHtml(item.mode)} - Lv.${item.level})</span>
+            </div>
+            <div>${item.score}</div>
+          `;
+          leaderboardList.appendChild(li);
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      modeGrid.addEventListener('click', (e) => {
+        const btn = e.target.closest('.btn-mode');
+        if (!btn) return;
+        document.querySelectorAll('.btn-mode').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        currentMode = btn.dataset.mode;
+      });
+
+      function cloneBolts(src) {
+        return src.map(stack => stack.map(nut => ({
+          colorId: nut.colorId,
+          hidden: !!nut.hidden,
+          frozen: nut.frozen || 0
+        })));
+      }
+
+      function generateLevelData(lvl, mode) {
+        let numColors = 4;
+        const emptyBolts = 2;
+
+        if (mode === 'time30') {
+          numColors = Math.min(6, 3 + Math.floor((lvl + 1) / 2));
+        } else if (mode === 'time45') {
+          numColors = Math.min(7, 4 + Math.floor((lvl - 1) / 2));
+        } else if (mode === 'time60') {
+          numColors = Math.min(8, 4 + Math.floor((lvl - 1) / 2));
+        } else {
+          numColors = Math.min(8, 3 + Math.floor((lvl + 1) / 2));
+        }
+
+        const chosenColors = NUT_COLORS.slice(0, numColors);
+        let pool = [];
+        chosenColors.forEach(c => {
+          for (let i = 0; i < MAX_CAPACITY; i++) {
+            pool.push({ colorId: c.id, hidden: false, frozen: 0 });
+          }
+        });
+
+        let generated = [];
+        let attempts = 0;
+        do {
+          for (let i = pool.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [pool[i], pool[j]] = [pool[j], pool[i]];
+          }
+          generated = [];
+          for (let b = 0; b < numColors; b++) {
+            const stack = pool.slice(b * MAX_CAPACITY, (b + 1) * MAX_CAPACITY).map(item => ({ ...item }));
+            generated.push(stack);
+          }
+          attempts++;
+        } while (attempts < 10 && generated.some(st => isBoltSolved(st)));
+
+        if (lvl >= 2) {
+          const hazardType = (lvl % 2 === 0) ? 'hidden' : 'frozen';
+
+          if (hazardType === 'hidden') {
+            const mysteryBoltsCount = Math.min(generated.length, 1 + Math.floor(lvl / 2));
+            for (let i = 0; i < mysteryBoltsCount; i++) {
+              const stack = generated[i];
+              const hideDepth = Math.min(3, 1 + Math.floor(lvl / 3));
+              for (let k = 0; k < hideDepth; k++) {
+                if (k < stack.length - 1) {
+                  stack[k].hidden = true;
+                }
+              }
+            }
+          } else {
+            const frozenNutsCount = lvl >= 5 ? 2 : 1;
+            const freezeTurns = Math.min(4, 2 + Math.floor(lvl / 3));
+            for (let f = 0; f < frozenNutsCount; f++) {
+              const targetBoltIdx = (generated.length - 1 - f + generated.length) % generated.length;
+              const stack = generated[targetBoltIdx];
+              const nutIdx = stack.length >= 2 ? stack.length - 2 : stack.length - 1;
+              if (stack[nutIdx]) {
+                stack[nutIdx].frozen = freezeTurns;
+              }
+            }
+          }
+        }
+
+        for (let e = 0; e < emptyBolts; e++) {
+          generated.push([]);
+        }
+        return generated;
+      }
+
+      function isBoltSolved(stack) {
+        if (stack.length !== MAX_CAPACITY) return false;
+        const first = stack[0].colorId;
+        return stack.every(n => n.colorId === first && !n.hidden && (!n.frozen || n.frozen <= 0));
+      }
+
+      function checkWin() {
+        return bolts.every(stack => stack.length === 0 || isBoltSolved(stack));
+      }
+
+      function revealTopNuts() {
+        bolts.forEach(stack => {
+          if (stack.length > 0) {
+            stack[stack.length - 1].hidden = false;
+          }
+        });
+      }
+
+      function getTopMovableSameColorCount(stack) {
+        if (stack.length === 0) return 0;
+        const topNut = stack[stack.length - 1];
+        if (topNut.hidden || (topNut.frozen && topNut.frozen > 0)) return 0;
+        const targetColor = topNut.colorId;
+        let count = 0;
+        for (let i = stack.length - 1; i >= 0; i--) {
+          const n = stack[i];
+          if (!n.hidden && (!n.frozen || n.frozen <= 0) && n.colorId === targetColor) {
+            count++;
+          } else {
+            break;
+          }
+        }
+        return count;
+      }
+
+      function getBoltRows(total) {
+        if (total <= 4) return [bolts.map((_, i) => i)];
+        if (total <= 9) {
+          const r1 = Math.ceil(total / 2);
+          return [
+            Array.from({ length: r1 }, (_, i) => i),
+            Array.from({ length: total - r1 }, (_, i) => i + r1)
+          ];
+        }
+        const r1 = 4;
+        const rem = total - 4;
+        const r2 = Math.ceil(rem / 2);
+        const r3 = rem - r2;
+        return [
+          Array.from({ length: r1 }, (_, i) => i),
+          Array.from({ length: r2 }, (_, i) => i + r1),
+          Array.from({ length: r3 }, (_, i) => i + r1 + r2)
+        ];
+      }
+
+      function createBoltSVG(stack, isSelected, solved, boltIdx) {
+        const w = 96;
+        const h = 172;
+        const baseY = 148;
+        const nutH = 26;
+        const isFull = stack.length >= MAX_CAPACITY;
+        const topLift = isSelected ? 14 : 0;
+        const liftCount = isSelected ? getTopMovableSameColorCount(stack) : 0;
+        const gradId = `boltGrad_${boltIdx}`;
+
+        const shaftTopY = isFull ? 44 : 20;
+        let threads = '';
+        for (let y = shaftTopY + 7; y <= 140; y += 7.5) {
+          threads += `
+            <rect x="33" y="${y}" width="30" height="4.8" rx="2.4" fill="#8992a3"/>
+            <rect x="35" y="${y + 0.6}" width="22" height="2" rx="1" fill="#f7f9fc"/>
+          `;
+        }
+
+        let nutsSvg = '';
+        stack.forEach((nut, idx) => {
+          const isPartOfLift = isSelected && idx >= stack.length - liftCount;
+          const yPos = baseY - (idx + 1) * nutH - (isPartOfLift ? topLift : 0);
+          const c = nut.hidden
+            ? MYSTERY_COLOR
+            : (NUT_COLORS.find(item => item.id === nut.colorId) || NUT_COLORS[0]);
+
+          let frozenOverlay = '';
+          if (nut.frozen && nut.frozen > 0) {
+            frozenOverlay = `
+              <g>
+                <rect x="13" y="${yPos + 2}" width="70" height="${nutH - 1}" rx="9" fill="#80c2f2" fill-opacity="0.72" stroke="#5da3db" stroke-width="1.2"/>
+                <path d="M 13 ${yPos + 8} Q 13 ${yPos + 1} 23 ${yPos + 1} L 73 ${yPos + 1} Q 83 ${yPos + 1} 83 ${yPos + 8}
+                         L 83 ${yPos + 14} Q 79 ${yPos + 19} 75 ${yPos + 13} Q 70 ${yPos + 18} 65 ${yPos + 12}
+                         Q 59 ${yPos + 19} 53 ${yPos + 12} Q 47 ${yPos + 18} 41 ${yPos + 12} Q 35 ${yPos + 19} 29 ${yPos + 12}
+                         Q 23 ${yPos + 18} 18 ${yPos + 13} Q 15 ${yPos + 17} 13 ${yPos + 13} Z"
+                      fill="#e6f5ff" stroke="#b3ddf7" stroke-width="1"/>
+                <g transform="translate(48, ${yPos + 16})" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round">
+                  <line x1="0" y1="-6" x2="0" y2="6"/>
+                  <line x1="-5.2" y1="-3" x2="5.2" y2="3"/>
+                  <line x1="-5.2" y1="3" x2="5.2" y2="-3"/>
+                </g>
+                <circle cx="76" cy="${yPos + 21}" r="8.5" fill="#4692db" stroke="#ffffff" stroke-width="1.6"/>
+                <text x="76" y="${yPos + 25}" text-anchor="middle" font-size="11" font-weight="900" fill="#ffffff">${nut.frozen}</text>
+              </g>
+            `;
+          }
+
+          nutsSvg += `
+            <g>
+              <rect x="14" y="${yPos + 5}" width="68" height="${nutH - 3}" rx="9" fill="${c.bottom}"/>
+              <path d="M 14 ${yPos + 6} L 30 ${yPos + 8.5} L 30 ${yPos + nutH - 0.5} L 14 ${yPos + nutH - 3} Z" fill="${c.side}"/>
+              <path d="M 82 ${yPos + 6} L 66 ${yPos + 8.5} L 66 ${yPos + nutH - 0.5} L 82 ${yPos + nutH - 3} Z" fill="${c.side}"/>
+              <rect x="29" y="${yPos + 7.5}" width="38" height="${nutH - 7}" rx="3.5" fill="${c.front}"/>
+              <ellipse cx="48" cy="${yPos + 6.5}" rx="34" ry="6.5" fill="${c.top}"/>
+              <ellipse cx="48" cy="${yPos + 6.5}" rx="15" ry="3.2" fill="#9da6b5"/>
+              ${nut.hidden ? `<text x="48" y="${yPos + 21}" text-anchor="middle" font-size="14" font-weight="900" fill="#59606b">?</text>` : ''}
+              ${frozenOverlay}
+            </g>
+          `;
+        });
+
+        /* Nắp khóa đỉnh vòm quả sồi (dome acorn cap) kèm viền đan chéo và ngôi sao 5 cánh */
+        let solvedCapSvg = '';
+        if (solved) {
+          const capY = baseY - MAX_CAPACITY * nutH - 16;
+          solvedCapSvg = `
+            <g>
+              <!-- Đế bóng mờ của mũ quả sồi -->
+              <ellipse cx="48" cy="${capY + 18}" rx="36" ry="7.5" fill="#b88c3e"/>
+              <!-- Vành mũ đan chéo vàng nâu pastel -->
+              <rect x="12" y="${capY + 9}" width="72" height="10" rx="5" fill="#e6b865" stroke="#c99a47" stroke-width="1"/>
+              <path d="M 18 ${capY + 10} L 24 ${capY + 18} M 24 ${capY + 10} L 18 ${capY + 18}
+                       M 30 ${capY + 10} L 36 ${capY + 18} M 36 ${capY + 10} L 30 ${capY + 18}
+                       M 42 ${capY + 10} L 48 ${capY + 18} M 48 ${capY + 10} L 42 ${capY + 18}
+                       M 54 ${capY + 10} L 60 ${capY + 18} M 60 ${capY + 10} L 54 ${capY + 18}
+                       M 66 ${capY + 10} L 72 ${capY + 18} M 72 ${capY + 10} L 66 ${capY + 18}"
+                    stroke="#c2913e" stroke-width="1.2" stroke-linecap="round" opacity="0.75"/>
+              <!-- Phần vòm tròn kem vàng pastel -->
+              <path d="M 15 ${capY + 11} C 15 ${capY - 6}, 81 ${capY - 6}, 81 ${capY + 11} Z" fill="#faecc3" stroke="#e3c57b" stroke-width="1"/>
+              <!-- Ánh sáng bóng nhẹ trên vòm -->
+              <ellipse cx="35" cy="${capY + 2}" rx="9" ry="3.2" transform="rotate(-14 35 ${capY + 2})" fill="#ffffff" opacity="0.7"/>
+              <!-- Ngôi sao 5 cánh pastel gắn trên đỉnh chóp -->
+              <g transform="translate(48, ${capY - 6})">
+                <polygon points="0,-9 2.6,-3.2 8.8,-2.4 4.2,1.8 5.4,8 0,5 -5.4,8 -4.2,1.8 -8.8,-2.4 -2.6,-3.2"
+                         fill="#f7cf6d" stroke="#d4a33d" stroke-width="1.3" stroke-linejoin="round"/>
+                <polygon points="0,-6.5 1.7,-2.2 6,-1.6 2.8,1.2 3.6,5.5 0,3.4 -3.6,5.5 -2.8,1.2 -6,-1.6 -1.7,-2.2"
+                         fill="#ffe699"/>
+              </g>
+            </g>
+          `;
+        }
+
+        return `
+          <svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="${gradId}" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#a8b1c2"/>
+                <stop offset="35%" stop-color="#edf1f7"/>
+                <stop offset="70%" stop-color="#c3cbd9"/>
+                <stop offset="100%" stop-color="#929bab"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="48" cy="158" rx="38" ry="8.5" fill="rgba(130, 105, 120, 0.22)"/>
+            <ellipse cx="48" cy="153" rx="37" ry="8" fill="#8f98a8"/>
+            <ellipse cx="48" cy="149" rx="37" ry="8" fill="#cfd6e3" stroke="#eef2f8" stroke-width="1.4"/>
+            <rect x="33" y="${shaftTopY}" width="30" height="${149 - shaftTopY}" rx="9" fill="url(#${gradId})" stroke="#9ba4b5" stroke-width="1.2"/>
+            ${threads}
+            ${!isFull ? `<ellipse cx="48" cy="${shaftTopY + 1}" rx="15" ry="4.5" fill="#dfe5f0" stroke="#b3bccb" stroke-width="1"/>` : ''}
+            ${nutsSvg}
+            ${solvedCapSvg}
+          </svg>
+        `;
+      }
+
+      function renderBoard() {
+        boardContainer.innerHTML = '';
+        const rows = getBoltRows(bolts.length);
+
+        rows.forEach(indices => {
+          const rowEl = document.createElement('div');
+          rowEl.className = 'bolt-row';
+
+          indices.forEach(boltIdx => {
+            const stack = bolts[boltIdx];
+            const isSel = selectedBolt === boltIdx;
+            const solved = isBoltSolved(stack);
+
+            const slot = document.createElement('div');
+            slot.className = 'bolt-slot' + (isSel ? ' selected' : '');
+            slot.innerHTML = createBoltSVG(stack, isSel, solved, boltIdx);
+            slot.addEventListener('click', () => handleBoltClick(boltIdx));
+            rowEl.appendChild(slot);
+          });
+
+          boardContainer.appendChild(rowEl);
+        });
+
+        levelBadge.textContent = `Level ${level}`;
+        scoreBadge.textContent = `${score}`;
+      }
+
+      function handleBoltClick(idx) {
+        if (!isGameActive) return;
+
+        const targetStack = bolts[idx];
+
+        if (isBoltSolved(targetStack)) {
+          return;
+        }
+
+        if (selectedBolt === -1) {
+          if (targetStack.length === 0) {
+            return;
+          }
+          const topNut = targetStack[targetStack.length - 1];
+          if (topNut.frozen && topNut.frozen > 0) {
+            showToast(`Khối đóng băng (${topNut.frozen} lượt)`);
+            return;
+          }
+          selectedBolt = idx;
+          renderBoard();
+          return;
+        }
+
+        if (selectedBolt === idx) {
+          selectedBolt = -1;
+          renderBoard();
+          return;
+        }
+
+        const fromStack = bolts[selectedBolt];
+        const toStack = targetStack;
+        const movingNut = fromStack[fromStack.length - 1];
+
+        if (toStack.length >= MAX_CAPACITY) {
+          const topTarget = toStack[toStack.length - 1];
+          if (topTarget && topTarget.frozen && topTarget.frozen > 0) {
+            selectedBolt = -1;
+            renderBoard();
+            return;
+          }
+          selectedBolt = idx;
+          renderBoard();
+          return;
+        }
+
+        if (toStack.length > 0) {
+          const targetTop = toStack[toStack.length - 1];
+          if (targetTop.colorId !== movingNut.colorId) {
+            if (targetTop.frozen && targetTop.frozen > 0) {
+              showToast(`Khối đóng băng (${targetTop.frozen} lượt)`);
+              selectedBolt = -1;
+              renderBoard();
+              return;
+            }
+            selectedBolt = idx;
+            renderBoard();
+            return;
+          }
+        }
+
+        const groupCount = getTopMovableSameColorCount(fromStack);
+        const availableSpace = MAX_CAPACITY - toStack.length;
+        const moveCount = Math.min(groupCount, availableSpace);
+
+        history.push(cloneBolts(bolts));
+        for (let i = 0; i < moveCount; i++) {
+          toStack.push(fromStack.pop());
+        }
+
+        bolts.forEach(st => {
+          st.forEach(n => {
+            if (n.frozen && n.frozen > 0) {
+              n.frozen--;
+            }
+          });
+        });
+
+        revealTopNuts();
+        selectedBolt = -1;
+        renderBoard();
+
+        if (checkWin()) {
+          handleLevelComplete();
+        }
+      }
+
+      function handleLevelComplete() {
+        const bonus = 100;
+        score += bonus;
+        scoreBadge.textContent = `${score}`;
+
+        if (currentMode !== 'classic') {
+          showToast(`+${bonus} điểm! Sang màn mới`);
+          level++;
+          setTimeout(startNewLevel, 380);
+          return;
+        }
+
+        isGameActive = false;
+        saveScoreToLeaderboard(playerName, score, currentMode, level);
+        modalTitle.textContent = `Qua Level ${level}!`;
+        modalDesc.textContent = `Bạn nhận được +${bonus} điểm. Tổng điểm: ${score}.`;
+        modalNextBtn.style.display = 'flex';
+        endModal.classList.add('active');
+      }
+
+      function startNewLevel() {
+        bolts = generateLevelData(level, currentMode);
+        history = [];
+        selectedBolt = -1;
+        isGameActive = true;
+        renderBoard();
+      }
+
+      function startTimer(seconds) {
+        clearInterval(timerInterval);
+        timeLeft = seconds;
+        timerBadge.style.display = 'block';
+        timerBadge.textContent = `${timeLeft}s`;
+
+        timerInterval = setInterval(() => {
+          timeLeft--;
+          timerBadge.textContent = `${timeLeft}s`;
+          if (timeLeft <= 0) {
+            clearInterval(timerInterval);
+            isGameActive = false;
+            saveScoreToLeaderboard(playerName, score, currentMode, level);
+            modalTitle.textContent = 'Hết giờ!';
+            modalDesc.textContent = `${playerName} đạt ${score} điểm tại Level ${level}.`;
+            modalNextBtn.style.display = 'none';
+            endModal.classList.add('active');
+          }
+        }, 1000);
+      }
+
+      function startGame() {
+        const rawName = playerNameInput.value.trim();
+        playerName = rawName || 'Người chơi';
+        try {
+          localStorage.setItem(LAST_NAME_KEY, playerName);
+        } catch (e) {}
+
+        level = 1;
+        score = 0;
+        menuScreen.classList.remove('active');
+        gameScreen.classList.add('active');
+        endModal.classList.remove('active');
+
+        if (currentMode !== 'classic') {
+          startTimer(MODE_SECONDS[currentMode] || 30);
+        } else {
+          clearInterval(timerInterval);
+          timerBadge.style.display = 'none';
+        }
+
+        startNewLevel();
+      }
+
+      function returnToMenu() {
+        clearInterval(timerInterval);
+        isGameActive = false;
+        if (score > 0 && currentMode !== 'classic') {
+          saveScoreToLeaderboard(playerName, score, currentMode, level);
+        }
+        endModal.classList.remove('active');
+        gameScreen.classList.remove('active');
+        menuScreen.classList.add('active');
+        renderLeaderboard();
+      }
+
+      undoBtn.addEventListener('click', () => {
+        if (!isGameActive || history.length === 0) {
+          showToast('Không có bước để quay lại');
+          return;
+        }
+        bolts = history.pop();
+        selectedBolt = -1;
+        renderBoard();
+      });
+
+      startBtn.addEventListener('click', startGame);
+      backMenuBtn.addEventListener('click', returnToMenu);
+      modalMenuBtn.addEventListener('click', returnToMenu);
+
+      modalNextBtn.addEventListener('click', () => {
+        endModal.classList.remove('active');
+        level++;
+        startNewLevel();
+      });
+
+      loadLastPlayerName();
+      renderLeaderboard();
+    })();
+  </script>
+</body>
+</html>
